@@ -1,4 +1,4 @@
-const CACHE_NAME = 'eletrizion-v1';
+const CACHE_NAME = 'eletrizion-v4';
 const ASSETS = [
   './',
   './index.html',
