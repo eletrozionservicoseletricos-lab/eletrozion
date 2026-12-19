@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#071321" />
   <title>ELETRIZION - Orçamentos Elétricos</title>
-<link rel="manifest" href="manifest.json" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
   <script>
     if ('serviceWorker' in navigator) {
@@ -186,11 +186,61 @@
     .calc-result.show { display: block; }
     .calc-highlight { color: var(--primary); font-weight: 700; }
 
+    /* Tabelas técnicas */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-top: 8px;
+    }
+    table.ref-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      text-align: center;
+    }
+    table.ref-table th {
+      background: var(--surface-2);
+      color: var(--primary);
+      padding: 8px 6px;
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    table.ref-table td {
+      padding: 7px 6px;
+      border-bottom: 1px solid rgba(35, 55, 84, 0.55);
+      color: var(--text);
+      white-space: nowrap;
+    }
+    table.ref-table tr:nth-child(even) td {
+      background: rgba(7, 19, 33, 0.45);
+    }
+    table.ref-table td:first-child {
+      font-weight: 700;
+      color: #93c5fd;
+    }
+    .breaker-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .b-chip {
+      background: var(--bg);
+      border: 1px solid rgba(255, 208, 0, 0.35);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+
     .sub-tabs { display: flex; gap: 6px; margin-bottom: 12px; overflow-x: auto; }
     .sub-tab {
-      flex: 1; white-space: nowrap; padding: 8px 10px; border-radius: 9px;
+      flex: 1; white-space: nowrap; padding: 8px 8px; border-radius: 9px;
       border: 1px solid var(--border); background: var(--surface);
-      color: var(--muted); font-size: 0.8rem; font-weight: 600; cursor: pointer;
+      color: var(--muted); font-size: 0.76rem; font-weight: 600; cursor: pointer;
     }
     .sub-tab.active { background: rgba(255, 208, 0, 0.16); color: var(--primary); border-color: var(--primary); }
 
@@ -200,12 +250,12 @@
       position: fixed; bottom: 0; left: 0; right: 0; height: 66px;
       background: rgba(7, 19, 33, 0.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(6, 1fr); z-index: 30;
+      display: grid; grid-template-columns: repeat(7, 1fr); z-index: 30;
     }
     .nav-btn {
       background: transparent; border: none; color: var(--muted);
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 0.64rem; font-weight: 600; cursor: pointer;
+      gap: 3px; font-size: 0.60rem; font-weight: 600; cursor: pointer;
     }
     .nav-btn svg {
       width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2;
@@ -226,13 +276,28 @@
     #print-area { display: none; }
 
     @media print {
-      @page { size: A4; margin: 12mm; }
+      @page { size: A4; margin: 10mm; }
+      html, body {
+        height: auto !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        background: #fff !important;
+        color: #0f172a !important;
+        overflow: visible !important;
+      }
       * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
-      body { background: #fff !important; color: #0f172a !important; padding: 0 !important; margin: 0 !important; }
       header, main, nav.bottom-nav, #toast { display: none !important; }
       #print-area { display: block !important; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; }
 
-      .pdf-page { border: 1px solid #cbd5e1; border-radius: 10px; overflow: hidden; background: #fff; }
+      .pdf-page {
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        overflow: hidden;
+        background: #fff;
+        page-break-inside: avoid;
+        break-inside: avoid;
+      }
       .pdf-banner {
         background: #071321; color: #fff; padding: 20px 24px;
         display: flex; justify-content: space-between; align-items: center;
@@ -465,7 +530,86 @@
       </div>
     </section>
 
-    <!-- ================= ABA 4: CATÁLOGO ================= -->
+    <!-- ================= ABA 4: LISTA DE MATERIAIS ================= -->
+    <section id="tab-materials" class="tab-panel">
+      <div class="card">
+        <div class="card-title">
+          <span>Nova Lista de Materiais</span>
+          <span id="mat-editing-badge" class="badge" style="display:none;">Editando</span>
+        </div>
+
+        <label for="mat-sel-client">Vincular ao cliente cadastrado</label>
+        <select id="mat-sel-client"></select>
+
+        <div class="grid-2">
+          <div>
+            <label for="mat-cli-name">Nome do cliente</label>
+            <input id="mat-cli-name" type="text" placeholder="Ex: João Silva" />
+          </div>
+          <div>
+            <label for="mat-cli-phone">Telefone / WhatsApp</label>
+            <input id="mat-cli-phone" type="text" placeholder="(27) 99999-9999" />
+          </div>
+        </div>
+        <label for="mat-ref">Referência / Obra (opcional)</label>
+        <input id="mat-ref" type="text" placeholder="Ex: Orçamento #20261219 ou Reforma Cozinha" />
+      </div>
+
+      <div class="card">
+        <div class="card-title">Adicionar Material</div>
+        <label for="mat-item-name">Descrição do material</label>
+        <input id="mat-item-name" type="text" placeholder="Ex: Cabo flexível 2,5mm² (rolo 100m)" />
+
+        <div class="grid-3">
+          <div>
+            <label for="mat-item-qty">Qtd</label>
+            <input id="mat-item-qty" type="number" value="1" min="0.1" step="0.1" />
+          </div>
+          <div>
+            <label for="mat-item-unit">Unidade</label>
+            <select id="mat-item-unit">
+              <option value="un">un</option>
+              <option value="m">m</option>
+              <option value="rolo">rolo</option>
+              <option value="cx">cx</option>
+              <option value="pct">pct</option>
+              <option value="kg">kg</option>
+              <option value="barra">barra</option>
+            </select>
+          </div>
+          <div>
+            <label for="mat-item-obs">Obs / Marca</label>
+            <input id="mat-item-obs" type="text" placeholder="Ex: Sil / Prysmian" />
+          </div>
+        </div>
+        <button class="btn" id="btn-add-mat-item">+ Incluir Material</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Itens da Lista (<span id="mat-count">0</span>)</span>
+          <button class="btn btn-danger btn-sm" id="btn-clear-mat">Nova / Limpar</button>
+        </div>
+        <div id="mat-items-list" class="list"></div>
+
+        <label for="mat-notes">Observações para o cliente</label>
+        <textarea id="mat-notes" placeholder="Ex: Comprar preferencialmente cabos normatizados (INMETRO). Qualquer dúvida me chame antes de finalizar a compra."></textarea>
+
+        <div class="grid-3" style="margin-top:4px;">
+          <button class="btn btn-blue" id="btn-save-mat">Salvar Lista</button>
+          <button class="btn btn-secondary" id="btn-copy-mat">Copiar Zap</button>
+          <button class="btn btn-green" id="btn-pdf-mat">Exportar PDF</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Listas Salvas (<span id="mat-saved-count">0</span>)</div>
+        <input id="mat-search" type="text" placeholder="Buscar por cliente ou obra..." style="margin-bottom:8px;" />
+        <div id="mat-saved-list" class="list"></div>
+      </div>
+    </section>
+
+    <!-- ================= ABA 5: CATÁLOGO ================= -->
     <section id="tab-catalog" class="tab-panel">
       <div class="card">
         <div class="card-title">Cadastrar Novo Serviço</div>
@@ -509,13 +653,14 @@
       </div>
     </section>
 
-    <!-- ================= ABA 5: MAIS (CÔMODOS + CÁLCULOS) ================= -->
+    <!-- ================= ABA 6: FERRAMENTAS (CÔMODOS + CÁLCULOS + TABELAS) ================= -->
     <section id="tab-tools" class="tab-panel">
       <div class="sub-tabs">
         <button class="sub-tab active" data-tool="tool-rooms">Cômodos</button>
         <button class="sub-tab" data-tool="tool-breaker">Disjuntor</button>
         <button class="sub-tab" data-tool="tool-drop">Queda V</button>
         <button class="sub-tab" data-tool="tool-energy">Consumo</button>
+        <button class="sub-tab" data-tool="tool-tables">Tabelas</button>
       </div>
 
       <!-- Cômodos -->
@@ -677,9 +822,98 @@
         <button class="btn" id="btn-calc-energy">Calcular Consumo</button>
         <div id="res-energy" class="calc-result"></div>
       </div>
+
+      <!-- Tabelas NBR 5410 & Disjuntores -->
+      <div id="tool-tables" class="tool-panel" style="display:none;">
+        <div class="card">
+          <div class="card-title">Capacidade de Condução (NBR 5410)</div>
+          <p class="sub">Condutores de cobre isolados em PVC (70 °C), temperatura ambiente 30 °C (Tabela 36 — valores em Ampères).</p>
+
+          <label for="tbl-cond-count">Número de condutores carregados</label>
+          <select id="tbl-cond-count">
+            <option value="2" selected>2 condutores (Monofásico / Bifásico)</option>
+            <option value="3">3 condutores (Trifásico)</option>
+          </select>
+
+          <div class="table-wrap">
+            <table class="ref-table">
+              <thead>
+                <tr>
+                  <th>Seção (mm²)</th>
+                  <th>A1</th>
+                  <th>B1</th>
+                  <th>B2</th>
+                  <th>C</th>
+                  <th>D</th>
+                </tr>
+              </thead>
+              <tbody id="ampacity-tbody"></tbody>
+            </table>
+          </div>
+
+          <div class="item-meta" style="margin-top:10px; line-height:1.45;">
+            <strong>Legenda dos métodos de instalação:</strong><br>
+            • <strong>A1:</strong> Condutores isolados em eletroduto embutido em parede termicamente isolante.<br>
+            • <strong>B1:</strong> Condutores isolados em eletroduto embutido em alvenaria ou aparente.<br>
+            • <strong>B2:</strong> Cabo multipolar em eletroduto embutido em alvenaria ou aparente.<br>
+            • <strong>C:</strong> Cabos unipolares ou multipolar sobre parede / bandeja não perfurada.<br>
+            • <strong>D:</strong> Cabo em eletroduto enterrado no solo (temp. solo 20 °C).
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title">Disjuntores Comerciais (Padrão DIN)</div>
+          <p class="sub">Correntes nominais (In) encontradas no mercado para minidisjuntores termomagnéticos (IEC 60898):</p>
+
+          <div class="breaker-chips">
+            <span class="b-chip">6 A</span>
+            <span class="b-chip">10 A</span>
+            <span class="b-chip">16 A</span>
+            <span class="b-chip">20 A</span>
+            <span class="b-chip">25 A</span>
+            <span class="b-chip">32 A</span>
+            <span class="b-chip">40 A</span>
+            <span class="b-chip">50 A</span>
+            <span class="b-chip">63 A</span>
+            <span class="b-chip">70 A</span>
+            <span class="b-chip">80 A</span>
+            <span class="b-chip">100 A</span>
+            <span class="b-chip">125 A</span>
+          </div>
+
+          <div class="table-wrap" style="margin-top:12px;">
+            <table class="ref-table" style="text-align:left;">
+              <thead>
+                <tr>
+                  <th>Curva</th>
+                  <th>Disparo Magnético</th>
+                  <th>Aplicação Típica</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Curva B</td>
+                  <td>3 a 5 × In</td>
+                  <td>Cargas resistivas: chuveiros, torneiras elétricas, aquecedores, iluminação e tomadas residenciais.</td>
+                </tr>
+                <tr>
+                  <td>Curva C</td>
+                  <td>5 a 10 × In</td>
+                  <td>Cargas indutivas médias: ar-condicionado, geladeira, micro-ondas, bombas e motores pequenos.</td>
+                </tr>
+                <tr>
+                  <td>Curva D</td>
+                  <td>10 a 20 × In</td>
+                  <td>Altas correntes de partida: motores de grande porte, compressores pesados e máquinas de solda.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
     </section>
 
-    <!-- ================= ABA 6: DADOS / EMPRESA ================= -->
+    <!-- ================= ABA 7: DADOS / EMPRESA ================= -->
     <section id="tab-data" class="tab-panel">
       <div class="card">
         <div class="card-title">Seus Dados (Cabeçalho do PDF)</div>
@@ -694,7 +928,7 @@
 
       <div class="card">
         <div class="card-title">Backup JSON & Tabela Padrão</div>
-        <p class="sub">O backup salva clientes, histórico de orçamentos, catálogo, cômodos e dados da empresa.</p>
+        <p class="sub">O backup salva clientes, histórico de orçamentos, listas de materiais, catálogo, cômodos e dados da empresa.</p>
         <button class="btn btn-blue" id="btn-export-json">Exportar Backup (.json)</button>
         <button class="btn btn-secondary" id="btn-import-json">Importar Backup (.json)</button>
         <button class="btn btn-danger" id="btn-reset-catalog">Restaurar Tabela Engehall 2026</button>
@@ -715,6 +949,10 @@
     <button class="nav-btn" data-tab="tab-history">
       <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
       <span>Histórico</span>
+    </button>
+    <button class="nav-btn" data-tab="tab-materials">
+      <svg viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></svg>
+      <span>Materiais</span>
     </button>
     <button class="nav-btn" data-tab="tab-catalog">
       <svg viewBox="0 0 24 24"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
@@ -799,22 +1037,52 @@
       { id: 113, category: 'Automação Residencial', name: 'Instalação de mini relé controle de persiana', unit: 'un', price: 200.00 }
     ];
 
+    // Tabela 36 NBR 5410 - Cobre, isolação PVC (70°C), 30°C ambiente
+    const AMPACITY_DATA = {
+      '2': [
+        { s: '1,5',  a1: '14,5', b1: '17,5', b2: '16,5', c: '19,5', d: '22' },
+        { s: '2,5',  a1: '19,5', b1: '24',   b2: '23',   c: '27',   d: '29' },
+        { s: '4,0',  a1: '26',   b1: '32',   b2: '30',   c: '36',   d: '38' },
+        { s: '6,0',  a1: '34',   b1: '41',   b2: '38',   c: '46',   d: '47' },
+        { s: '10,0', a1: '46',   b1: '57',   b2: '52',   c: '63',   d: '63' },
+        { s: '16,0', a1: '61',   b1: '76',   b2: '69',   c: '85',   d: '81' },
+        { s: '25,0', a1: '80',   b1: '101',  b2: '90',   c: '112',  d: '104' },
+        { s: '35,0', a1: '99',   b1: '125',  b2: '111',  c: '138',  d: '125' },
+        { s: '50,0', a1: '119',  b1: '151',  b2: '133',  c: '168',  d: '148' }
+      ],
+      '3': [
+        { s: '1,5',  a1: '13,5', b1: '15,5', b2: '15',   c: '17,5', d: '18' },
+        { s: '2,5',  a1: '18',   b1: '21',   b2: '20',   c: '24',   d: '24' },
+        { s: '4,0',  a1: '24',   b1: '28',   b2: '27',   c: '32',   d: '31' },
+        { s: '6,0',  a1: '31',   b1: '36',   b2: '34',   c: '41',   d: '39' },
+        { s: '10,0', a1: '42',   b1: '50',   b2: '46',   c: '57',   d: '52' },
+        { s: '16,0', a1: '56',   b1: '68',   b2: '62',   c: '76',   d: '67' },
+        { s: '25,0', a1: '73',   b1: '89',   b2: '80',   c: '96',   d: '86' },
+        { s: '35,0', a1: '89',   b1: '110',  b2: '99',   c: '119',  d: '103' },
+        { s: '50,0', a1: '108',  b1: '134',  b2: '118',  c: '144',  d: '122' }
+      ]
+    };
+
     let state = JSON.parse(localStorage.getItem(KEY) || 'null') || {
       pro: { name: 'ELETRIZION Serviços Elétricos', doc: '', phone: '' },
       catalog: defaultCatalog,
       clients: [],
       quotes: [],
       quoteItems: [],
-      rooms: []
+      rooms: [],
+      materialItems: [],
+      materialLists: []
     };
 
-    // Garante compatibilidade com backups antigos
     if (!Array.isArray(state.clients)) state.clients = [];
     if (!Array.isArray(state.quotes)) state.quotes = [];
     if (!Array.isArray(state.quoteItems)) state.quoteItems = [];
     if (!Array.isArray(state.rooms)) state.rooms = [];
+    if (!Array.isArray(state.materialItems)) state.materialItems = [];
+    if (!Array.isArray(state.materialLists)) state.materialLists = [];
 
     let editingQuoteId = null;
+    let editingMatId = null;
 
     const $ = id => document.getElementById(id);
     const fmtBRL = v => (Number(v) || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -860,11 +1128,34 @@
       });
     });
 
+    /* ================== TABELA AMPACIDADE ================== */
+    function renderAmpacityTable() {
+      const count = $('tbl-cond-count').value || '2';
+      const rows = AMPACITY_DATA[count] || AMPACITY_DATA['2'];
+      $('ampacity-tbody').innerHTML = rows.map(r => `
+        <tr>
+          <td>${r.s}</td>
+          <td>${r.a1} A</td>
+          <td><strong>${r.b1} A</strong></td>
+          <td>${r.b2} A</td>
+          <td>${r.c} A</td>
+          <td>${r.d} A</td>
+        </tr>
+      `).join('');
+    }
+    $('tbl-cond-count').addEventListener('change', renderAmpacityTable);
+
     /* ================== CLIENTES ================== */
     function renderClients() {
       const sel = $('sel-saved-client');
       sel.innerHTML = `<option value="">-- Digitar manualmente --</option>` +
         state.clients.map(c => `<option value="${c.id}">${esc(c.name)}${c.phone ? ' • ' + esc(c.phone) : ''}</option>`).join('');
+
+      const matSel = $('mat-sel-client');
+      if (matSel) {
+        matSel.innerHTML = `<option value="">-- Digitar manualmente --</option>` +
+          state.clients.map(c => `<option value="${c.id}">${esc(c.name)}${c.phone ? ' • ' + esc(c.phone) : ''}</option>`).join('');
+      }
 
       const q = ($('client-search').value || '').toLowerCase();
       const filtered = state.clients.filter(c =>
@@ -1332,6 +1623,255 @@
       renderPDFAndPrint(q);
     };
 
+    /* ================== LISTA DE MATERIAIS ================== */
+    function renderMatItems() {
+      $('mat-editing-badge').style.display = editingMatId ? 'inline-block' : 'none';
+      $('btn-save-mat').textContent = editingMatId ? 'Atualizar Lista' : 'Salvar Lista';
+      $('mat-count').textContent = state.materialItems.length;
+
+      const list = $('mat-items-list');
+      if (!state.materialItems.length) {
+        list.innerHTML = '<div class="empty">Nenhum material adicionado ainda.</div>';
+        return;
+      }
+      list.innerHTML = state.materialItems.map(it => `
+        <div class="item">
+          <div class="item-main">
+            <div class="item-title">${esc(it.name)}</div>
+            <div class="item-meta">${it.qty} ${esc(it.unit)}${it.obs ? ' • ' + esc(it.obs) : ''}</div>
+          </div>
+          <button class="icon-btn" onclick="delMatItem(${it.id})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function renderMatSaved() {
+      const q = ($('mat-search').value || '').toLowerCase();
+      const filtered = state.materialLists.filter(m =>
+        (m.clientName || '').toLowerCase().includes(q) || (m.ref || '').toLowerCase().includes(q)
+      );
+      $('mat-saved-count').textContent = state.materialLists.length;
+      const list = $('mat-saved-list');
+      if (!filtered.length) {
+        list.innerHTML = '<div class="empty">Nenhuma lista de materiais salva.</div>';
+        return;
+      }
+      list.innerHTML = filtered.map(m => `
+        <div class="item-col">
+          <div class="item-top">
+            <div class="item-main">
+              <div class="item-title">${esc(m.clientName)}</div>
+              <div class="item-meta">
+                ${m.date} • ${m.items.length} material(is)
+                ${m.ref ? ' • ' + esc(m.ref) : ''}
+              </div>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn btn-sm btn-secondary" onclick="editMatList(${m.id})">Editar</button>
+            <button class="btn btn-sm btn-blue" onclick="copyMatListById(${m.id})">Copiar Zap</button>
+            <button class="btn btn-sm btn-green" onclick="printMatListById(${m.id})">PDF</button>
+            <button class="btn btn-sm btn-danger" onclick="delMatList(${m.id})">Excluir</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    $('mat-sel-client').addEventListener('change', () => {
+      const c = state.clients.find(x => x.id === Number($('mat-sel-client').value));
+      if (!c) return;
+      $('mat-cli-name').value = c.name || '';
+      $('mat-cli-phone').value = c.phone || '';
+      toast('Cliente vinculado à lista!');
+    });
+
+    $('btn-add-mat-item').addEventListener('click', () => {
+      const name = $('mat-item-name').value.trim();
+      const qty = parseFloat($('mat-item-qty').value);
+      const unit = $('mat-item-unit').value;
+      const obs = $('mat-item-obs').value.trim();
+      if (!name || isNaN(qty) || qty <= 0) return toast('Informe o material e a quantidade.');
+      state.materialItems.push({ id: Date.now(), name, qty, unit, obs });
+      save(); renderMatItems();
+      $('mat-item-name').value = ''; $('mat-item-qty').value = '1'; $('mat-item-obs').value = '';
+      toast('Material adicionado.');
+    });
+
+    window.delMatItem = id => {
+      state.materialItems = state.materialItems.filter(i => i.id !== id);
+      save(); renderMatItems();
+    };
+
+    $('btn-clear-mat').addEventListener('click', () => {
+      if ((state.materialItems.length || editingMatId) && !confirm('Iniciar uma nova lista em branco?')) return;
+      editingMatId = null;
+      state.materialItems = [];
+      $('mat-sel-client').value = '';
+      $('mat-cli-name').value = '';
+      $('mat-cli-phone').value = '';
+      $('mat-ref').value = '';
+      $('mat-notes').value = '';
+      save(); renderMatItems();
+      toast('Lista limpa.');
+    });
+
+    function buildMatObj(existing = null) {
+      return {
+        id: existing ? existing.id : Date.now(),
+        code: existing ? existing.code : genCode(),
+        date: existing ? existing.date : new Date().toLocaleDateString('pt-BR'),
+        clientName: $('mat-cli-name').value.trim() || 'Cliente não informado',
+        clientPhone: $('mat-cli-phone').value.trim(),
+        ref: $('mat-ref').value.trim(),
+        notes: $('mat-notes').value.trim(),
+        items: JSON.parse(JSON.stringify(state.materialItems))
+      };
+    }
+
+    $('btn-save-mat').addEventListener('click', () => {
+      if (!state.materialItems.length) return toast('Adicione ao menos 1 material.');
+      if (editingMatId) {
+        const idx = state.materialLists.findIndex(m => m.id === editingMatId);
+        if (idx >= 0) {
+          state.materialLists[idx] = buildMatObj(state.materialLists[idx]);
+          save(); renderMatSaved(); renderMatItems();
+          return toast('Lista de materiais atualizada!');
+        }
+      }
+      const mObj = buildMatObj();
+      state.materialLists.unshift(mObj);
+      editingMatId = mObj.id;
+      save(); renderMatSaved(); renderMatItems();
+      toast('Lista salva e vinculada ao cliente!');
+    });
+
+    $('mat-search').addEventListener('input', renderMatSaved);
+
+    window.editMatList = id => {
+      const m = state.materialLists.find(x => x.id === id);
+      if (!m) return;
+      editingMatId = m.id;
+      $('mat-cli-name').value = m.clientName || '';
+      $('mat-cli-phone').value = m.clientPhone || '';
+      $('mat-ref').value = m.ref || '';
+      $('mat-notes').value = m.notes || '';
+      state.materialItems = JSON.parse(JSON.stringify(m.items || []));
+      save(); renderMatItems();
+      toast('Lista carregada para edição.');
+    };
+
+    window.delMatList = id => {
+      if (!confirm('Excluir esta lista de materiais?')) return;
+      state.materialLists = state.materialLists.filter(x => x.id !== id);
+      if (editingMatId === id) editingMatId = null;
+      save(); renderMatSaved(); renderMatItems();
+      toast('Lista excluída.');
+    };
+
+    function formatMatText(m) {
+      let txt = `*LISTA DE MATERIAIS - ${state.pro.name || 'ELETRIZION'}*\n`;
+      txt += `Cliente: ${m.clientName}\n`;
+      if (m.ref) txt += `Referência: ${m.ref}\n`;
+      txt += `Data: ${m.date}\n\n`;
+      m.items.forEach((it, i) => {
+        txt += `${i + 1}. ${it.qty} ${it.unit} - ${it.name}${it.obs ? ' (' + it.obs + ')' : ''}\n`;
+      });
+      if (m.notes) txt += `\nObs: ${m.notes}`;
+      return txt;
+    }
+
+    function copyText(txt) {
+      navigator.clipboard.writeText(txt).then(() => toast('Lista copiada para o WhatsApp!'))
+        .catch(() => toast('Não foi possível copiar automaticamente.'));
+    }
+
+    $('btn-copy-mat').addEventListener('click', () => {
+      if (!state.materialItems.length) return toast('Adicione ao menos 1 material.');
+      copyText(formatMatText(buildMatObj()));
+    });
+
+    window.copyMatListById = id => {
+      const m = state.materialLists.find(x => x.id === id);
+      if (m) copyText(formatMatText(m));
+    };
+
+    function printMatPDF(m) {
+      const notes = m.notes || '• Utilizar preferencialmente materiais normatizados (INMETRO).\n• Dúvidas sobre marcas ou bitolas podem ser confirmadas antes da compra.';
+      $('print-area').innerHTML = `
+        <div class="pdf-page">
+          <div class="pdf-banner">
+            <div class="pdf-logo">${LOGO_SVG}</div>
+            <div class="pdf-banner-right">
+              <div class="pdf-doc-label">Relação de Compra</div>
+              <div class="pdf-doc-title">LISTA DE MATERIAIS</div>
+              <div class="pdf-doc-meta">
+                Emissão: <strong>${esc(m.date)}</strong>${m.ref ? ` &nbsp;|&nbsp; Ref.: <strong>${esc(m.ref)}</strong>` : ''}
+              </div>
+            </div>
+          </div>
+
+          <div class="pdf-body">
+            <div class="pdf-info-grid">
+              <div class="pdf-info-card">
+                <div class="pdf-card-label">Responsável Técnico</div>
+                <strong>${esc(state.pro.name || 'ELETRIZION Serviços Elétricos')}</strong><br>
+                ${state.pro.doc ? `Registro/CNPJ: ${esc(state.pro.doc)}<br>` : ''}
+                ${state.pro.phone ? `Contato: ${esc(state.pro.phone)}` : 'Serviços Elétricos Residenciais'}
+              </div>
+              <div class="pdf-info-card accent">
+                <div class="pdf-card-label">Cliente</div>
+                <strong>${esc(m.clientName)}</strong><br>
+                Tel.: ${esc(m.clientPhone || '-')}<br>
+                ${m.ref ? `Obra/Ref.: ${esc(m.ref)}` : ''}
+              </div>
+            </div>
+
+            <table class="pdf-table">
+              <thead>
+                <tr>
+                  <th class="pdf-num">#</th>
+                  <th>Material</th>
+                  <th class="pdf-center">Qtd</th>
+                  <th>Observação / Marca</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${m.items.map((it, idx) => `
+                  <tr>
+                    <td class="pdf-num">${String(idx + 1).padStart(2, '0')}</td>
+                    <td><strong>${esc(it.name)}</strong></td>
+                    <td class="pdf-center">${it.qty} ${esc(it.unit)}</td>
+                    <td>${esc(it.obs || '-')}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+
+            <div class="pdf-notes">
+              <div class="pdf-card-label" style="margin-bottom:5px;">Observações</div>
+              ${esc(notes).replace(/\n/g, '<br>')}
+            </div>
+          </div>
+
+          <div class="pdf-footer">
+            <span><strong>ELETRIZION</strong> • Serviços Elétricos Residenciais</span>
+            <span>Lista emitida em ${esc(m.date)}</span>
+          </div>
+        </div>
+      `;
+      window.print();
+    }
+
+    $('btn-pdf-mat').addEventListener('click', () => {
+      if (!state.materialItems.length) return toast('Adicione ao menos 1 material.');
+      printMatPDF(buildMatObj());
+    });
+
+    window.printMatListById = id => {
+      const m = state.materialLists.find(x => x.id === id);
+      if (m) printMatPDF(m);
+    };
+
     /* ================== CÔMODOS ================== */
     function renderRooms() {
       const list = $('rooms-list');
@@ -1435,8 +1975,8 @@
       if (unit === 'kW') p *= 1000;
 
       const current = sys === 'tri' ? p / (Math.sqrt(3) * v * fp) : p / (v * fp);
-      const breakers = [6, 10, 16, 20, 25, 32, 40, 50, 63, 70, 80, 100];
-      const dj = breakers.find(b => b >= current) || 'acima de 100';
+      const breakers = [6, 10, 16, 20, 25, 32, 40, 50, 63, 70, 80, 100, 125];
+      const dj = breakers.find(b => b >= current) || 'acima de 125';
 
       let wire = '25 mm² ou +';
       if (current <= 15.5) wire = '1,5 mm²';
@@ -1543,8 +2083,11 @@
           if (!Array.isArray(state.quotes)) state.quotes = [];
           if (!Array.isArray(state.quoteItems)) state.quoteItems = [];
           if (!Array.isArray(state.rooms)) state.rooms = [];
+          if (!Array.isArray(state.materialItems)) state.materialItems = [];
+          if (!Array.isArray(state.materialLists)) state.materialLists = [];
           editingQuoteId = null;
-          save(); loadPro(); renderClients(); renderHistory(); renderCatalog(); renderQuote(); renderRooms();
+          editingMatId = null;
+          save(); loadPro(); renderClients(); renderHistory(); renderCatalog(); renderQuote(); renderRooms(); renderMatItems(); renderMatSaved();
           toast('Backup restaurado!');
         } catch {
           toast('Arquivo JSON inválido.');
@@ -1556,11 +2099,14 @@
 
     // Init
     loadPro();
+    renderAmpacityTable();
     renderClients();
     renderHistory();
     renderCatalog();
     renderQuote();
     renderRooms();
+    renderMatItems();
+    renderMatSaved();
   </script>
 </body>
 </html>
